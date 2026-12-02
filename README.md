@@ -7,6 +7,7 @@
 | 教具材质 | 石板与纸材按纹理类别匹配。石板定义最低合格面积。 |
 | 栅格和字典 | 按纸材训练稀疏字典，检测缺墨和纹理丢失。 |
 | 局部补拓 | 精确列出低质量格，只可覆盖开单的格，完好格来自原扫描。 |
+| 样本撤回 | 教师撤回纸纹样本后，未签拓片中用过该样本的判分作废并记录原因，待补拓单停用；用剩余样本对含已收补拓的整张拓片重判九格，按原门槛开补拓单，失败可重试且不重复开单。已签教案照旧。 |
 | 干纸签收 | 教师用独立干纸探测验证单格的平均承印强度，再签发教案凭据。 |
 
 ```sh
@@ -26,4 +27,4 @@ docker compose exec -T backend python -m scripts.seed_demo
 
 每个 2×2 小区块按行读入四个值。由具有相同纸材的历史好格学习四个字典原子，正交匹配追踪限用一个原子，计算重建误差的 L2 范数和原格 L2 范数之比。转印均值不达标时先标弱转印，否则按误差判定结构丢失。随机种子 70，至少 16 个合格历史格，演示共有 48 个。局部补拓保留合格原始值，整体面积以合格格比例度量。干纸探针允许误差 0.06。
 
-接口为 `GET /stones`、`GET /papers`、`POST /rubbing-sessions`、`POST /rubbing-sessions/{id}/rounds`、`GET /rubbing-rounds/{id}`、`POST /patch-slips/{id}/rubbings`、`POST /rubbing-sessions/{id}/sign`。角色位于 `core/access.py`、`migrations/001_core.sql` 与路由；粗细纹、区块状态及签收状态见 `migrations/010_paper_stone.sql` 至 `040_teaching_cards.sql` 和 `domain/rounds.py`、`domain/signing.py`。运行五服务包括 Nginx、FastAPI、scikit-learn worker、PostgreSQL、Redis。后端领域代码与迁移在 `backend/domain/`、`backend/migrations/`。配置见 `.env.example`，机外使用独立凭据，`docker compose down -v --remove-orphans` 可重置演示。MIT License。
+接口为 `GET /stones`、`GET /papers`、`POST /rubbing-sessions`、`POST /rubbing-sessions/{id}/rounds`、`GET /rubbing-rounds/{id}`、`POST /patch-slips/{id}/rubbings`、`POST /rubbing-sessions/{id}/sign`、`POST /grain-samples/{id}/withdraw`、`POST /rubbing-sessions/{id}/rejudge`。角色位于 `core/access.py`、`migrations/001_core.sql` 与路由；粗细纹、区块状态及签收状态见 `migrations/010_paper_stone.sql` 至 `040_teaching_cards.sql` 和 `domain/rounds.py`、`domain/signing.py`。运行五服务包括 Nginx、FastAPI、scikit-learn worker、PostgreSQL、Redis。后端领域代码与迁移在 `backend/domain/`、`backend/migrations/`。配置见 `.env.example`，机外使用独立凭据，`docker compose down -v --remove-orphans` 可重置演示。MIT License。

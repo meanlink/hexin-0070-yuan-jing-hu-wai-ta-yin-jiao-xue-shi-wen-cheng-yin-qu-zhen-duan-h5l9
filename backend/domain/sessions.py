@@ -19,6 +19,10 @@ def open_sheet(conn,body,actor):
 
 
 def detail(conn,key):
-    return {**get(conn,key),"rounds":conn.execute("SELECT id,coverage FROM rubbing_rounds WHERE session_id=%s ORDER BY id",
-                                                (key,)).fetchall(),
+    return {**get(conn,key),"rounds":conn.execute(
+                "SELECT r.id,r.coverage,r.voided_at,r.void_reason,"
+                "COALESCE((SELECT jsonb_agg(jsonb_build_object('sample_id',u.sample_id,'sample_ref',g.sample_ref) "
+                "ORDER BY u.sample_id) FROM rubbing_round_samples u "
+                "JOIN approved_grain_cells g ON g.id=u.sample_id WHERE u.round_id=r.id),'[]'::jsonb) AS samples "
+                "FROM rubbing_rounds r WHERE r.session_id=%s ORDER BY r.id",(key,)).fetchall(),
             "signed":conn.execute("SELECT * FROM signed_rubbings WHERE session_id=%s",(key,)).fetchone()}

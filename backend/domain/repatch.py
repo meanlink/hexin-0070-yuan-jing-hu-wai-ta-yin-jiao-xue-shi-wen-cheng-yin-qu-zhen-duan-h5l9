@@ -14,6 +14,8 @@ def repair(conn,key,payload):
     original=get(conn,key)
     sessions.get(conn,original["session_id"],lock=True)
     slip=get(conn,key,lock=True)
+    if slip["state"]=="closed":
+        raise DomainError(409,"This patch slip was closed by a sample withdrawal")
     if slip["state"]!="pending":
         raise DomainError(409,"This slip already has a repeat rubbing")
     if sorted(slip["weak_cells"])!=sorted(block.cell for block in payload.blocks):
